@@ -4,3 +4,5 @@ dist/
 /playwright-report/
 /playwright/.cache/
 package-lock.json
+.env
+*.bak
