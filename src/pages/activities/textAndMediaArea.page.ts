@@ -1,24 +1,16 @@
 import { Page, Locator, FrameLocator } from '@playwright/test';
-import { BaseActivityPage } from './baseActivity.page';
+import { BaseActivityPage } from './baseActivity.page.js';
 
 export class TextAndMediaAreaPage extends BaseActivityPage {
-   private readonly mainName: Locator;
-   private readonly editorFrame: FrameLocator;
-   private readonly editorBody: Locator;
+   private readonly mainName = this.page.locator('#id_name');
+   private readonly editorFrame = this.page.frameLocator('#id_introeditor_ifr');
+   private readonly editorBody = this.editorFrame.locator('body');
 
-   constructor(page: Page) {
-      super(page);
-
-      this.mainName = page.locator('#id_name');
-      this.editorFrame = page.frameLocator('#id_introeditor_ifr');
-      this.editorBody = this.editorFrame.locator('body');
-   }
-
-   async fillName(name: string) {
+   async fillName(name: string): Promise<void> {
       await this.mainName.fill(name);
    }
 
-   async fillDescription(description: string) {
+   async fillDescription(description: string): Promise<void> {
       await this.editorBody.waitFor({ state: 'visible' });
       await this.editorBody.fill(description);
    }

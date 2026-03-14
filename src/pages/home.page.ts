@@ -1,16 +1,10 @@
 import { Page, Locator } from '@playwright/test';
-import { BasePage } from './base.page';
+import { BasePage } from './base.page.js';
 
 export class HomePage extends BasePage {
-   private readonly logInLink: Locator;
+   private readonly logInLink = this.page.getByRole('link', { name: 'Log in' });
 
-   constructor(page: Page) {
-      super(page);
-
-      this.logInLink = page.getByRole('link', { name: 'Log in' });
-   }
-
-   async clickLogin() {
+   async clickLogin(): Promise<void> {
       await this.logInLink.click();
    }
 }

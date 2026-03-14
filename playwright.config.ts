@@ -16,7 +16,12 @@ export default defineConfig({
   use: {
     baseURL: BASE_URL,
     headless: false,
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
+    actionTimeout: 15000,
+    navigationTimeout: 30000,
+  },
+  expect: {
+    timeout: 10000,
   },
   projects: [
     {

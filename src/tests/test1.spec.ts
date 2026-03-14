@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
-import { HomePage } from '../pages/home.page';
-import { LoginPage } from '../pages/login.page';
-import { CourseManagementPage } from '../pages/courseManagement.page';
-import { CoursePage } from '../pages/course.page';
-import { TextAndMediaAreaPage } from '../pages/activities/textAndMediaArea.page';
+import { HomePage } from '../pages/home.page.js';
+import { LoginPage } from '../pages/login.page.js';
+import { CourseManagementPage } from '../pages/courseManagement.page.js';
+import { CoursePage } from '../pages/course.page.js';
+import { TextAndMediaAreaPage } from '../pages/activities/textAndMediaArea.page.js';
 
 const LOGIN = process.env.LOGIN!;
 const PASSWORD = process.env.PASSWORD!;
@@ -34,10 +34,10 @@ test('Validation of course editing features', async({ page })=> {
    await textAndMediaAreaPage.fillName(activityName);
    await textAndMediaAreaPage.fillDescription(activityDescription);
    await textAndMediaAreaPage.saveAndReturn();
-   await expect(coursePage.getActivityLocatorInIndex(0, activityName)).toBeVisible();
-   await expect(coursePage.getActivityLocatorInContent(0, activityDescription)).toBeVisible();
+   await expect(coursePage.activityLocatorInIndex(0, activityName)).toBeVisible();
+   await expect(coursePage.activityLocatorInContent(0, activityDescription)).toBeVisible();
 
    await coursePage.deleteActivityFromSection(0, activityDescription);
-   await expect(coursePage.getActivityLocatorInIndex(0, activityName)).toBeHidden();
-   await expect(coursePage.getActivityLocatorInContent(0, activityDescription)).toBeHidden();
+   await expect(coursePage.activityLocatorInIndex(0, activityName)).toBeHidden();
+   await expect(coursePage.activityLocatorInContent(0, activityDescription)).toBeHidden();
 });

@@ -24,6 +24,15 @@ export default defineConfig(
          '@typescript-eslint/consistent-type-assertions': 'warn',
          '@typescript-eslint/no-floating-promises': 'error',
          '@typescript-eslint/await-thenable': 'error',
+         "@typescript-eslint/explicit-function-return-type": [
+            "error",
+            {
+               "allowExpressions": true,
+               "allowTypedFunctionExpressions": true,
+               "allowHigherOrderFunctions": true,
+               "allowIIFEs": true
+            }
+         ]
       },
    }
 );

@@ -1,47 +1,46 @@
-import { Page, Locator, expect} from '@playwright/test';
-import { BasePage } from './base.page';
+import { Locator, expect} from '@playwright/test';
+import { BasePage } from './base.page.js';
 
 type ActivityType = 'Text and media area' |
                     'URL' |
                     'Page';
 
 export class CoursePage extends BasePage {
-   private readonly editModeCheckbox: Locator;
-   private readonly sectionsContent: Locator;
-   private readonly contentChooser: Locator;
-   private readonly sectionsIndex: Locator;
-   private readonly modalDialog: Locator;
-   private readonly modalDialogContent: Locator;
-   private readonly modalDeleteButton: Locator;
+   private readonly editModeCheckbox = this.page.locator('input[name="setmode"]');
+   private readonly sectionsContent = this.page.locator('li.course-section');
+   private readonly contentChooser = this.page.locator('.tab-pane.active > .optionscontainer');
+   private readonly sectionsIndex = this.page.locator('#course-index > .courseindex-section');
+   private readonly modalRoot = this.page.locator('.modal-dialog');
 
-   constructor(page: Page) {
-      super(page);
+   private readonly modal = {
+      root: this.modalRoot,
+      content: this.modalRoot.locator('.modal-body'),
+      deleteButton: this.modalRoot.getByRole('button', { name: 'Delete' }),
+   } as const;
 
-      this.editModeCheckbox = this.page.locator('input[name="setmode"]');
-      this.sectionsContent = this.page.locator('li.course-section');
-      this.contentChooser = this.page.locator('.tab-pane.active > .optionscontainer');
-      this.sectionsIndex = this.page.locator('#course-index > .courseindex-section');
-
-      this.modalDialog = this.page.locator('.modal-dialog');
-      this.modalDialogContent = this.modalDialog.locator('.modal-body');
-      this.modalDeleteButton = this.modalDialog.getByRole('button', { name: 'Delete' });
+   activityLocatorInIndex(sectionIndex: number, name: string): Locator {
+      return this.sectionsIndex.nth(sectionIndex).getByText(name);
    }
 
-   async turnEditModeOn() {
+   activityLocatorInContent(sectionIndex: number, description: string): Locator {
+      return this.sectionsContent.nth(sectionIndex).getByText(description);
+   }
+
+   async turnEditModeOn(): Promise<void> {
       if (!(await this.editModeCheckbox.isChecked())) {
          await this.editModeCheckbox.check();
          await expect(this.page.locator('body')).toHaveClass(/editing/);
       }
    }
 
-   async turnEditModeOff() {
+   async turnEditModeOff(): Promise<void> {
       if (await this.editModeCheckbox.isChecked()) {
          await this.editModeCheckbox.uncheck();
          await expect(this.page.locator('body')).not.toHaveClass(/editing/);
       }
    }
 
-   async addActivityOrResourceToSection(sectionIndex: number, activityName: ActivityType) {
+   async addActivityOrResourceToSection(sectionIndex: number, activityName: ActivityType): Promise<void> {
       await this.sectionsContent.first().waitFor({ state: 'visible' });
       const sectionsContentCount = await this.sectionsContent.count(); 
 
@@ -60,20 +59,7 @@ export class CoursePage extends BasePage {
       await this.contentChooser.getByRole('link', { name: activityName }).click();
    }
 
-   getActivityLocatorInIndex(sectionIndex: number, name: string): Locator {
-      return this.sectionsIndex.nth(sectionIndex).getByText(name);
-   }
-
-   getActivityLocatorInContent(sectionIndex: number, description: string): Locator {
-      return this.sectionsContent.nth(sectionIndex).getByText(description);
-   }
-
-   private async modalClickDelete() {
-      await expect(this.modalDialogContent).toContainText('This will delete');
-      await this.modalDeleteButton.click();
-   }
-
-   async deleteActivityFromSection(sectionIndex: number, activityDescription: string) {
+   async deleteActivityFromSection(sectionIndex: number, activityDescription: string): Promise<void> {
       await this.turnEditModeOn();
 
       await this.sectionsContent.first().waitFor({ state: 'visible' });
@@ -89,5 +75,10 @@ export class CoursePage extends BasePage {
 
       await this.modalClickDelete();
       await expect(activityItem).toBeHidden();
+   }
+
+   private async modalClickDelete(): Promise<void> {
+      await expect(this.modal.content).toContainText('This will delete');
+      await this.modal.deleteButton.click();
    }
 }

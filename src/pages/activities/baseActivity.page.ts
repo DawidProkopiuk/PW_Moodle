@@ -1,16 +1,10 @@
 import { Page, Locator } from '@playwright/test';
-import { BasePage } from '../base.page';
+import { BasePage } from '../base.page.js';
 
-export class BaseActivityPage extends BasePage {
-   protected readonly saveAndReturnButton: Locator;
+export abstract class BaseActivityPage extends BasePage {
+   private readonly saveAndReturnButton = this.page.getByRole('button', { name: 'Save and return to course' });
 
-   constructor(page: Page) {
-      super(page);
-
-      this.saveAndReturnButton = page.getByRole('button', { name: 'Save and return to course' });
-   }
-
-   async saveAndReturn() {
+   async saveAndReturn(): Promise<void> {
       await this.saveAndReturnButton.click();
    }
 }
